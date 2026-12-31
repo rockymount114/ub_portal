@@ -9,7 +9,7 @@
     "watch": "tsc -w",
     "start": "node dist/index.js",
     "test-telegram": "node dist/test-telegram.js",
-    "test-check": "node -e \"const { loadConfig } = require('./dist/config'); const { checkUrl } = require('./dist/monitor'); checkUrl(loadConfig()).then(console.log)\""
+    "test-check": "node dist/test-check.js"
   },
   "keywords": [
     "monitor",

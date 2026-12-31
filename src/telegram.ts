@@ -5,6 +5,13 @@ export interface TelegramSendResult {
   error?: string;
 }
 
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 export async function sendTelegramMessage(
   config: AppConfig,
   text: string

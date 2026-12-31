@@ -1,4 +1,4 @@
-import { AppConfig } from './config';
+import { MonitorTarget } from './config';
 
 export type SiteState = 'UP' | 'DOWN' | 'UNKNOWN';
 
@@ -20,13 +20,13 @@ const ERROR_PHRASES = [
   'Internal Server Error'
 ];
 
-export async function checkUrl(config: AppConfig): Promise<CheckResult> {
+export async function checkUrl(target: MonitorTarget, requestTimeoutMs: number): Promise<CheckResult> {
   const startTime = Date.now();
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), config.requestTimeoutMs);
+  const timeoutId = setTimeout(() => controller.abort(), requestTimeoutMs);
 
   try {
-    const response = await fetch(config.targetUrl, {
+    const response = await fetch(target.url, {
       method: 'GET',
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
@@ -76,7 +76,7 @@ export async function checkUrl(config: AppConfig): Promise<CheckResult> {
 
     if (err instanceof Error) {
       if (err.name === 'AbortError') {
-        message = `Request timed out after ${config.requestTimeoutMs / 1000}s`;
+        message = `Request timed out after ${requestTimeoutMs / 1000}s`;
       } else {
         message = err.message;
       }

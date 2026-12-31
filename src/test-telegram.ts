@@ -1,5 +1,5 @@
 import { loadConfig } from './config';
-import { sendTelegramMessage } from './telegram';
+import { escapeHtml, sendTelegramMessage } from './telegram';
 
 async function testTelegram() {
   console.log('--- Telegram Notification Test ---');
@@ -37,11 +37,16 @@ async function testTelegram() {
       `${get('hour')}:${get('minute')}:${get('second')} ${get('timeZoneName')}`;
   }
 
+  const targetLines = config.targets.map(
+    (target) => `• <b>${escapeHtml(target.name)}</b>: <code>${escapeHtml(target.url)}</code>`
+  );
+
   const message = [
     `🔔 <b>Test Notification</b>`,
     ``,
     `Your Telegram bot configuration is working properly!`,
-    `Target monitored: <code>${config.targetUrl}</code>`,
+    `Targets monitored (${config.targets.length}):`,
+    ...targetLines,
     `Time: <code>${formatNewYorkTime()}</code>`,
   ].join('\n');
 

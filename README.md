@@ -1,11 +1,12 @@
 # UB Portal Monitor
 
-A TypeScript-based monitoring daemon that checks the health and availability of the utility billing portal (`https://myutilities.rockymountnc.gov/app/login.jsp`) and sends instant Telegram alerts on downtime and recovery.
+A TypeScript-based monitoring daemon that checks the health and availability of one or more websites (such as UB Portal and City CSS) and sends instant Telegram alerts on downtime and recovery.
 
 ---
 
 ## Features
 
+- **Multi-URL Monitoring**: Manage any number of targets directly in `.env` with friendly names and independent UP/DOWN state tracking.
 - **Combined Health Check**: Validates HTTP 200 status code **and** checks for error phrases such as `"The requested page could not be found"`.
 - **State Transition Alerts**: Alerts when the site goes DOWN, and alerts when the site RECOVERS to UP.
 - **Debounced Sensitivity**: Requires 2 consecutive check failures (or successes) to trigger alerts, eliminating false alarms from momentary network blips.
@@ -26,8 +27,13 @@ npm install
 Open `.env` (or copy from `.env.example`) and fill in your Telegram Bot Token and Chat ID:
 
 ```ini
-# Target URL to monitor
-TARGET_URL=https://myutilities.rockymountnc.gov/app/login.jsp
+# URLs to monitor (one per line inside quotes, or comma-separated on one line)
+# Format: Name|URL  (name is optional; hostname is used if omitted)
+# Lines starting with # are ignored.
+TARGET_URLS="
+UB Portal|https://myutilities.rockymountnc.gov/app/login.jsp
+City CSS|https://rockymountnc.munisselfservice.com/css/citizens/default.aspx
+"
 
 # Telegram Bot Credentials
 TELEGRAM_BOT_TOKEN=123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ
@@ -38,6 +44,14 @@ CHECK_INTERVAL_SECONDS=60
 CONSECUTIVE_THRESHOLD=2
 REQUEST_TIMEOUT_SECONDS=10
 ```
+
+#### Adding or Removing URLs
+Edit `TARGET_URLS` in `.env` and add/remove a line (or comment a line out with `#`):
+- With a custom label: `My Service|https://example.com/health`
+- Without a label (uses hostname): `https://example.com/health`
+- Single-line comma-separated format also works: `TARGET_URLS=UB Portal|https://...,City CSS|https://...`
+- After editing `.env`, restart the service (e.g. `pm2 restart ub-portal-monitor` or `.\manage.ps1 restart`).
+- For backward compatibility, `TARGET_URL` is still used as a fallback if `TARGET_URLS` is not set.
 
 #### How to get Telegram Bot Credentials:
 1. **Bot Token**: Message [@BotFather](https://t.me/BotFather) on Telegram $\rightarrow$ `/newbot` $\rightarrow$ copy the API token.
@@ -92,4 +106,4 @@ pm2 save
 | `npm run watch` | Watches for code changes and compiles in real-time |
 | `npm start` | Runs the compiled monitor daemon directly (`node dist/index.js`) |
 | `npm run test-telegram` | Sends a one-time test message to Telegram |
-| `npm run test-check` | Performs a single check against the target URL and prints output |
+| `npm run test-check` | Performs a single check against all configured target URLs and prints output |
